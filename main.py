@@ -1,16 +1,14 @@
 from fastapi import FastAPI
-from healthcheckx.core import Health
-from healthcheckx.adapters.fastapi import FastAPIHealth
+from healthcheckx import Health, FastAPIAdapter
 
-from checks.redis_check import redis_check
-from checks.rabbitmq_check import rabbitmq_check
-from checks.db_check import db_check
 
 app = FastAPI()
 
-health = Health()
-health.register(redis_check)
-health.register(rabbitmq_check)
-health.register(db_check)
+health = (
+    Health()
+    .redis_check("redis://localhost:6379")
+    .rabbitmq_check("amqp://guest:guest@localhost:5672/")
+    .postgresql_check("postgresql://user:pass@localhost/db")
+)
 
-app.add_api_route("/health", FastAPIHealth(health).endpoint)
+app.add_api_route("/health", FastAPIAdapter(health).endpoint)
